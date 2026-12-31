@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from google.auth.exceptions import RefreshError
 
-from core_lib.gdrive.gdrive_auth import (
+from core_services.gdrive.gdrive_auth import (
     GoogleAuthError,
     _write_token_file,
     get_google_service_credentials,
@@ -58,7 +58,7 @@ def test_loads_existing_valid_token(tmp_path: Path) -> None:
     mock_creds.valid = True
 
     with patch(
-        "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+        "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
         return_value=mock_creds,
     ):
         result = get_google_service_credentials(
@@ -88,7 +88,7 @@ def test_refreshes_expired_token(tmp_path: Path) -> None:
     mock_creds.refresh.side_effect = _mark_valid
 
     with patch(
-        "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+        "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
         return_value=mock_creds,
     ):
         result = get_google_service_credentials(
@@ -117,7 +117,7 @@ def test_raises_google_auth_error_on_expired_or_revoked_refresh(tmp_path: Path) 
 
     with (
         patch(
-            "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+            "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
             return_value=mock_creds,
         ),
         pytest.raises(GoogleAuthError, match=r"expired or revoked"),
@@ -142,7 +142,7 @@ def test_raises_google_auth_error_when_token_unusable_without_expiry(tmp_path: P
 
     with (
         patch(
-            "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+            "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
             return_value=mock_creds,
         ),
         pytest.raises(GoogleAuthError, match=r"Authentication failed for token"),
@@ -174,7 +174,7 @@ def test_triggers_browser_flow_when_no_token_exists(tmp_path: Path) -> None:
     mock_creds.to_json.return_value = "{}"
 
     with patch(
-        "core_lib.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file"
+        "core_services.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file"
     ) as mock_flow_cls:
         mock_flow: MagicMock = MagicMock()
         mock_flow.run_local_server.return_value = mock_creds
@@ -235,7 +235,7 @@ def test_loads_existing_valid_token_hardens_permissive_permissions(tmp_path: Pat
     mock_creds.valid = True
 
     with patch(
-        "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+        "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
         return_value=mock_creds,
     ):
         result = get_google_service_credentials(
@@ -267,7 +267,7 @@ def test_refreshed_token_enforces_0600_permissions(tmp_path: Path) -> None:
     mock_creds.refresh.side_effect = _mark_valid
 
     with patch(
-        "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+        "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
         return_value=mock_creds,
     ):
         result = get_google_service_credentials(
@@ -304,11 +304,11 @@ def test_interactive_login_falls_back_on_revoked_refresh_token(tmp_path: Path) -
 
     with (
         patch(
-            "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+            "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
             return_value=expired_creds,
         ),
         patch(
-            "core_lib.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
+            "core_services.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
             return_value=mock_flow,
         ) as mock_flow_cls,
     ):
@@ -340,7 +340,7 @@ def test_interactive_login_falls_back_on_corrupt_token_file(tmp_path: Path) -> N
     mock_flow.run_local_server.return_value = fresh_creds
 
     with patch(
-        "core_lib.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
+        "core_services.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
         return_value=mock_flow,
     ):
         result = get_google_service_credentials(
@@ -375,11 +375,11 @@ def test_interactive_login_falls_back_when_expired_without_refresh_token(tmp_pat
 
     with (
         patch(
-            "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+            "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
             return_value=expired_creds,
         ),
         patch(
-            "core_lib.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
+            "core_services.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
             return_value=mock_flow,
         ),
     ):
@@ -412,10 +412,10 @@ def test_force_reauth_bypasses_valid_cached_token(tmp_path: Path) -> None:
 
     with (
         patch(
-            "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file"
+            "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file"
         ) as mock_from_file,
         patch(
-            "core_lib.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
+            "core_services.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
             return_value=mock_flow,
         ),
     ):
@@ -463,7 +463,7 @@ def test_explicit_args_override_env_and_default_account_paths(
     mock_flow.run_local_server.return_value = mock_creds
 
     with patch(
-        "core_lib.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
+        "core_services.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
         return_value=mock_flow,
     ) as mock_flow_cls:
         res = get_google_service_credentials(

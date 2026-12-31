@@ -25,17 +25,17 @@ WORKSPACE_ROOT: Path = Path(__file__).resolve().parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from core_lib.config import get_config_dir  # noqa: E402
-from core_lib.discord.discord_service import (  # noqa: E402
+from core_services.config import get_config_dir  # noqa: E402
+from core_services.discord.discord_service import (  # noqa: E402
     DiscordNotificationError,
     DiscordNotifier,
     load_discord_webhook,
 )
-from core_lib.gemini import (  # noqa: E402
+from core_services.gemini import (  # noqa: E402
     get_gemini_model,
     load_gemini_credentials,
 )
-from core_lib.logger import logger  # noqa: E402
+from core_services.logger import logger  # noqa: E402
 from scripts.gdrive_diff import compare_discovery_docs, format_markdown_diff  # noqa: E402
 from scripts.gdrive_update_bot import fetch_discovery_data  # noqa: E402
 from scripts.gemini_gdrive_advisor import (  # noqa: E402
@@ -780,7 +780,7 @@ def send_discord_alert(
     issue_url: str | None,
     dry_run: bool = False,
 ) -> None:
-    """Dispatches operational alert via core_lib.discord.
+    """Dispatches operational alert via core_services.discord.
 
     Always attempts notification at end of execution without crashing on failure.
     """

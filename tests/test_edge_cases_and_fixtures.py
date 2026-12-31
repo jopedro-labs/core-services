@@ -1,4 +1,4 @@
-"""Tests covering edge cases across core_lib modules and HTTP fixtures."""
+"""Tests covering edge cases across core_services modules and HTTP fixtures."""
 
 from __future__ import annotations
 
@@ -14,12 +14,12 @@ import pytest
 from google.oauth2.credentials import Credentials
 from requests.adapters import HTTPAdapter
 
-from core_lib.discord.discord_service import DiscordNotificationError, DiscordNotifier
-from core_lib.file_utils.file_utils import load_file_content
-from core_lib.gdrive.gdrive_auth import get_google_service_credentials
-from core_lib.gdrive.gdrive_helpers import sanitize_gdrive_folder_id
-from core_lib.gdrive.gdrive_service import GDriveService
-from core_lib.logger.logger import Logger, logger
+from core_services.discord.discord_service import DiscordNotificationError, DiscordNotifier
+from core_services.file_utils.file_utils import load_file_content
+from core_services.gdrive.gdrive_auth import get_google_service_credentials
+from core_services.gdrive.gdrive_helpers import sanitize_gdrive_folder_id
+from core_services.gdrive.gdrive_service import GDriveService
+from core_services.logger.logger import Logger, logger
 
 # ---------------------------------------------------------
 # Logger Edge Cases
@@ -265,7 +265,7 @@ def test_gdrive_download_file_creates_parent_directories_and_atomic_replace(
     svc._service = mock_api
     mock_api.files().list().execute.return_value = {"files": [{"id": "remote_id"}]}
 
-    with patch("core_lib.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls:
+    with patch("core_services.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls:
         downloader_mock = MagicMock()
         downloader_mock.next_chunk.return_value = (None, True)
         mock_downloader_cls.return_value = downloader_mock
@@ -309,7 +309,7 @@ def test_gdrive_get_file_modified_time_missing_field() -> None:
 
 
 def test_get_google_service_credentials_invalid_json_token(tmp_path: Path) -> None:
-    from core_lib.gdrive.gdrive_auth import GoogleAuthError
+    from core_services.gdrive.gdrive_auth import GoogleAuthError
 
     bad_token: Path = tmp_path / "token.json"
     bad_token.write_text("invalid json content", encoding="utf-8")
@@ -329,7 +329,7 @@ def test_get_google_service_credentials_parent_dir_creation(tmp_path: Path) -> N
     creds_file.write_text('{"installed": {}}')
     nested_token = tmp_path / "deep" / "secrets" / "token.json"
 
-    with patch("core_lib.gdrive.gdrive_auth.InstalledAppFlow") as mock_flow_cls:
+    with patch("core_services.gdrive.gdrive_auth.InstalledAppFlow") as mock_flow_cls:
         mock_flow = MagicMock()
         mock_creds = MagicMock(spec=Credentials)
         mock_creds.valid = True

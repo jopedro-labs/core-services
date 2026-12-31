@@ -1,7 +1,7 @@
 """
 Gemini Google Drive API Revision Advisor Agent.
 
-Analyzes deterministic API structural diffs against local core_lib.gdrive implementation,
+Analyzes deterministic API structural diffs against local core_services.gdrive implementation,
 consults Gemini API using the modern google-genai SDK for semantic impact,
 and generates a refined GitHub Issue Markdown report.
 """
@@ -22,10 +22,10 @@ WORKSPACE_ROOT: Path = Path(__file__).resolve().parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from core_lib.gemini import (  # noqa: E402
+from core_services.gemini import (  # noqa: E402
     load_gemini_credentials,
 )
-from core_lib.logger import logger  # noqa: E402
+from core_services.logger import logger  # noqa: E402
 from scripts.gdrive_diff import format_markdown_diff, generate_diff_summary  # noqa: E402
 
 STATE_FILE: Path = Path(".github/api-revisions/gdrive-revision.json")
@@ -35,8 +35,8 @@ TIMEOUT_SECONDS: int = 20
 
 
 def scan_local_gdrive_usage() -> list[str]:
-    """Scans core_lib/gdrive for active Drive API method calls."""
-    gdrive_dir: Path = Path("core_lib/gdrive")
+    """Scans core_services/gdrive for active Drive API method calls."""
+    gdrive_dir: Path = Path("core_services/gdrive")
     if not gdrive_dir.exists():
         return [
             "files().get",
@@ -109,7 +109,7 @@ Current Revision: {curr_rev}
 Verified Structural Diff (Ground Truth):
 {json.dumps(diff_data, indent=2)}
 
-Google Drive API methods actively used in this repository (`core_lib/gdrive/`):
+Google Drive API methods actively used in this repository (`core_services/gdrive/`):
 {json.dumps(local_methods, indent=2)}
 
 Ground-truth & Anti-hallucination rules:
@@ -125,7 +125,7 @@ Output your response strictly as a JSON object with this exact structure:
 {{
   "impact_level": "LOW|MEDIUM|HIGH",
   "summary": "Concise single line explanation",
-  "codebase_impact_analysis": "2-3 paragraphs analyzing compatibility with core_lib.gdrive",
+  "codebase_impact_analysis": "2-3 paragraphs analyzing compatibility with core_services.gdrive",
   "action_checklist": [
     "Checklist item 1",
     "Checklist item 2"
@@ -177,7 +177,7 @@ def resolve_impact_level(baseline_impact: str, gemini_impact: str) -> str:
     """Enforces strict authority ceiling rules on impact_level:
     - If baseline is LOW (metadata or benign additions):
       Gemini cannot elevate to HIGH, but may upgrade to MEDIUM if an added field/flag affects
-      core_lib/gdrive.
+      core_services/gdrive.
     - If baseline is MEDIUM:
       Gemini can downgrade to LOW (if methods are completely unused) or stay MEDIUM, but cannot
       jump to HIGH.
@@ -229,7 +229,7 @@ def build_markdown_report(
 ### 2. Verified API Schema Changes (Deterministic Diff)
 {diff_markdown}
 
-### 3. Impact Assessment on `core_lib.gdrive`
+### 3. Impact Assessment on `core_services.gdrive`
 {ai_evaluation}
 
 ---

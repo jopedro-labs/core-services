@@ -8,14 +8,14 @@ from unittest.mock import MagicMock, patch
 import pytest
 from googleapiclient.errors import HttpError
 
-from core_lib.gmail.client import GmailClient
-from core_lib.gmail.exceptions import (
+from core_services.gmail.client import GmailClient
+from core_services.gmail.exceptions import (
     GmailApiError,
     GmailNotFoundError,
     GmailPermissionError,
     GmailRateLimitError,
 )
-from core_lib.gmail.models import BatchOperationResult
+from core_services.gmail.models import BatchOperationResult
 
 
 def make_http_error(status: int, reason: str = "Error", content: bytes = b"") -> HttpError:
@@ -103,8 +103,8 @@ def test_client_from_credentials_files(tmp_path: Path) -> None:
     mock_creds = MagicMock()
     mock_built = MagicMock()
 
-    load_patch = "core_lib.gmail.client.load_or_refresh_credentials"
-    build_patch = "core_lib.gmail.client.build_gmail_service"
+    load_patch = "core_services.gmail.client.load_or_refresh_credentials"
+    build_patch = "core_services.gmail.client.build_gmail_service"
     with (
         patch(load_patch, return_value=mock_creds) as mock_load,
         patch(build_patch, return_value=mock_built) as mock_build,

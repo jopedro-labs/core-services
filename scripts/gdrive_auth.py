@@ -21,12 +21,12 @@ WORKSPACE_ROOT: Path = Path(__file__).resolve().parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from core_lib.config import get_gdrive_credentials_path, get_gdrive_token_path  # noqa: E402
-from core_lib.gdrive.gdrive_auth import (  # noqa: E402
+from core_services.config import get_gdrive_credentials_path, get_gdrive_token_path  # noqa: E402
+from core_services.gdrive.gdrive_auth import (  # noqa: E402
     GoogleAuthError,
     get_google_service_credentials,
 )
-from core_lib.logger import logger  # noqa: E402
+from core_services.logger import logger  # noqa: E402
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

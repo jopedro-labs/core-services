@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from core_lib.gdrive.gdrive_auth import GoogleAuthError
+from core_services.gdrive.gdrive_auth import GoogleAuthError
 from scripts.gdrive_auth import main, run_gdrive_auth
 
 
@@ -35,7 +35,7 @@ def test_cli_generates_token_using_env_paths_with_restrictive_permissions(
     mock_flow.run_local_server.return_value = mock_creds
 
     with patch(
-        "core_lib.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
+        "core_services.gdrive.gdrive_auth.InstalledAppFlow.from_client_secrets_file",
         return_value=mock_flow,
     ) as mock_flow_cls:
         exit_code: int = main([])

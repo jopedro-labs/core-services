@@ -52,10 +52,10 @@ audit = ["repo-sentinel"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core_lib*"]
+include = ["core_services*"]
 
 [tool.setuptools.package-data]
-core_lib = ["py.typed"]
+core_services = ["py.typed"]
 
 [tool.ruff]
 target-version = "py314"
@@ -78,7 +78,7 @@ line-ending = "lf"
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = ["core_lib"]
+files = ["core_services"]
 exclude = ["build", "\\.venv"]
 
 [[tool.mypy.overrides]]
@@ -86,7 +86,7 @@ exclude = ["build", "\\.venv"]
 # - google.oauth2.credentials.Credentials.from_authorized_user_file (classmethod)
 # - google.oauth2.credentials.Credentials.refresh
 # Calling these directly in strict mode triggers [no-untyped-call].
-module = ["core_lib.gdrive.gdrive_auth", "core_lib.gmail.auth"]
+module = ["core_services.gdrive.gdrive_auth", "core_services.gmail.auth"]
 disallow_untyped_calls = false
 
 [[tool.mypy.overrides]]

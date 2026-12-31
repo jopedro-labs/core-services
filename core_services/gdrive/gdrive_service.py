@@ -14,14 +14,14 @@ from google.auth.exceptions import RefreshError
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 
-from core_lib.gdrive.gdrive_auth import GoogleAuthError, get_google_service_credentials
-from core_lib.gdrive.gdrive_helpers import sanitize_gdrive_folder_id
-from core_lib.gdrive.types import (
+from core_services.gdrive.gdrive_auth import GoogleAuthError, get_google_service_credentials
+from core_services.gdrive.gdrive_helpers import sanitize_gdrive_folder_id
+from core_services.gdrive.types import (
     DriveFileListResponse,
     DriveFileResource,
     GoogleDriveClient,
 )
-from core_lib.logger import logger
+from core_services.logger import logger
 
 
 class GDriveService:

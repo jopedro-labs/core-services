@@ -6,7 +6,7 @@ import contextlib
 import os
 from pathlib import Path
 
-from core_lib.config import get_gemini_env_path
+from core_services.config import get_gemini_env_path
 
 DEFAULT_GEMINI_ENV_PATH: Path = get_gemini_env_path()
 

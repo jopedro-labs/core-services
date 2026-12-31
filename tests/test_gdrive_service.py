@@ -7,8 +7,8 @@ import pytest
 from google.auth.exceptions import GoogleAuthError as GoogleLibAuthError
 from google.auth.exceptions import RefreshError
 
-from core_lib.gdrive.gdrive_auth import GoogleAuthError
-from core_lib.gdrive.gdrive_service import GDriveService
+from core_services.gdrive.gdrive_auth import GoogleAuthError
+from core_services.gdrive.gdrive_service import GDriveService
 
 
 @pytest.fixture
@@ -262,7 +262,7 @@ def test_download_file_chunk_loop_and_write(
     files_mock: MagicMock = mock_drive.files.return_value
     files_mock.list().execute.return_value = {"files": [{"id": "remote-id"}]}
 
-    with patch("core_lib.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls:
+    with patch("core_services.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls:
         downloader_inst: MagicMock = MagicMock()
         downloader_inst.next_chunk.side_effect = [(None, False), (None, True)]
         mock_downloader_cls.return_value = downloader_inst
@@ -281,7 +281,7 @@ def test_sync_files_pull_success(
     files_mock: MagicMock = mock_drive.files.return_value
     files_mock.list().execute.return_value = {"files": [{"id": "id-123"}]}
 
-    with patch("core_lib.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls:
+    with patch("core_services.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls:
         downloader_inst: MagicMock = MagicMock()
         downloader_inst.next_chunk.return_value = (None, True)
         mock_downloader_cls.return_value = downloader_inst
@@ -297,7 +297,7 @@ def test_get_service_propagates_auth_exception(tmp_path: Path) -> None:
     auth_err: GoogleAuthError = GoogleAuthError("Token expired or revoked")
     with (
         patch(
-            "core_lib.gdrive.gdrive_service.get_google_service_credentials",
+            "core_services.gdrive.gdrive_service.get_google_service_credentials",
             side_effect=auth_err,
         ),
         pytest.raises(GoogleAuthError, match=r"Token expired or revoked"),
@@ -421,7 +421,9 @@ def test_get_service_raises_when_creds_none(tmp_path: Path) -> None:
     """Verifies _get_service raises GoogleAuthError if credentials helper returns None."""
     svc: GDriveService = GDriveService()
     with (
-        patch("core_lib.gdrive.gdrive_service.get_google_service_credentials", return_value=None),
+        patch(
+            "core_services.gdrive.gdrive_service.get_google_service_credentials", return_value=None
+        ),
         pytest.raises(GoogleAuthError, match=r"No valid credentials available"),
     ):
         svc._get_service()
@@ -433,9 +435,10 @@ def test_get_service_build_success(tmp_path: Path) -> None:
     mock_creds: MagicMock = MagicMock()
     with (
         patch(
-            "core_lib.gdrive.gdrive_service.get_google_service_credentials", return_value=mock_creds
+            "core_services.gdrive.gdrive_service.get_google_service_credentials",
+            return_value=mock_creds,
         ),
-        patch("core_lib.gdrive.gdrive_service.build") as mock_build,
+        patch("core_services.gdrive.gdrive_service.build") as mock_build,
     ):
         mock_client: MagicMock = MagicMock()
         mock_build.return_value = mock_client
@@ -461,7 +464,7 @@ def test_download_latest_file_success_atomic_swap(
 
     with (
         patch.object(service, "get_latest_file_id", return_value="id-latest-999"),
-        patch("core_lib.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls,
+        patch("core_services.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls,
     ):
         downloader_mock: MagicMock = MagicMock()
         downloader_mock.next_chunk.return_value = (None, True)
@@ -481,7 +484,7 @@ def test_download_latest_file_cleanup_on_exception(
 
     with (
         patch.object(service, "get_latest_file_id", return_value="id-latest-999"),
-        patch("core_lib.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls,
+        patch("core_services.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls,
     ):
         downloader_mock: MagicMock = MagicMock()
         downloader_mock.next_chunk.side_effect = RuntimeError("Network stream error")
@@ -500,7 +503,7 @@ def test_download_file_cleanup_on_exception(
     files_mock: MagicMock = mock_drive.files.return_value
     files_mock.list().execute.return_value = {"files": [{"id": "id-download-123"}]}
 
-    with patch("core_lib.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls:
+    with patch("core_services.gdrive.gdrive_service.MediaIoBaseDownload") as mock_downloader_cls:
         downloader_mock: MagicMock = MagicMock()
         downloader_mock.next_chunk.side_effect = RuntimeError("Download interrupted")
         mock_downloader_cls.return_value = downloader_mock
@@ -536,7 +539,7 @@ def test_get_service_logs_bare_file_not_found_and_reraises() -> None:
     svc: GDriveService = GDriveService()
     with (
         patch(
-            "core_lib.gdrive.gdrive_service.get_google_service_credentials",
+            "core_services.gdrive.gdrive_service.get_google_service_credentials",
             side_effect=FileNotFoundError("token.json not found"),
         ),
         pytest.raises(FileNotFoundError, match=r"token\.json not found"),
@@ -567,7 +570,7 @@ def test_get_service_wraps_invalid_grant_refresh_error(
     )
     with (
         patch(
-            "core_lib.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
+            "core_services.gdrive.gdrive_auth.Credentials.from_authorized_user_file",
             return_value=mock_creds,
         ),
         pytest.raises(GoogleAuthError, match=r"expired or revoked"),
@@ -588,7 +591,7 @@ def test_get_service_wraps_direct_refresh_and_google_lib_auth_errors(
     refresh_err: RefreshError = RefreshError(refresh_msg)  # type: ignore[no-untyped-call]
     with (
         patch(
-            "core_lib.gdrive.gdrive_service.get_google_service_credentials",
+            "core_services.gdrive.gdrive_service.get_google_service_credentials",
             side_effect=refresh_err,
         ),
         pytest.raises(GoogleAuthError, match=r"invalid_grant"),
@@ -602,7 +605,7 @@ def test_get_service_wraps_direct_refresh_and_google_lib_auth_errors(
     auth_err: GoogleLibAuthError = GoogleLibAuthError(auth_msg)  # type: ignore[no-untyped-call]
     with (
         patch(
-            "core_lib.gdrive.gdrive_service.get_google_service_credentials",
+            "core_services.gdrive.gdrive_service.get_google_service_credentials",
             side_effect=auth_err,
         ),
         pytest.raises(GoogleAuthError, match=r"malformed credentials"),
@@ -618,11 +621,11 @@ def test_get_service_raises_runtime_error_when_build_fails(
     mock_creds: MagicMock = MagicMock()
     with (
         patch(
-            "core_lib.gdrive.gdrive_service.get_google_service_credentials",
+            "core_services.gdrive.gdrive_service.get_google_service_credentials",
             return_value=mock_creds,
         ),
         patch(
-            "core_lib.gdrive.gdrive_service.build",
+            "core_services.gdrive.gdrive_service.build",
             side_effect=OSError("discovery timeout"),
         ),
         pytest.raises(RuntimeError, match=r"Failed to build Google Drive service client"),

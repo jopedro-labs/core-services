@@ -12,8 +12,8 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 
-from core_lib.config import get_gdrive_credentials_path, get_gdrive_token_path
-from core_lib.logger import logger
+from core_services.config import get_gdrive_credentials_path, get_gdrive_token_path
+from core_services.logger import logger
 
 SCOPES: list[str] = ["https://www.googleapis.com/auth/drive"]
 

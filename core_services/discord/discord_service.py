@@ -13,7 +13,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-from core_lib.config import get_discord_env_path
+from core_services.config import get_discord_env_path
 
 DEFAULT_DISCORD_ENV_PATH: Path = get_discord_env_path()
 

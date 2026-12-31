@@ -34,19 +34,19 @@ jobs:
 
       - name: Check formatting with ruff
         run: |
-          ruff format --check core_lib scripts tests
+          ruff format --check core_services scripts tests
 
       - name: Lint with ruff
         run: |
-          ruff check core_lib scripts tests
+          ruff check core_services scripts tests
 
       - name: Type check with mypy
         run: |
-          mypy core_lib scripts tests
+          mypy core_services scripts tests
 
       - name: Security scan with bandit
         run: |
-          python -m bandit -c pyproject.toml -r core_lib/ scripts/ -ll
+          python -m bandit -c pyproject.toml -r core_services/ scripts/ -ll
 
       - name: Dependency vulnerability audit with pip-audit
         run: |

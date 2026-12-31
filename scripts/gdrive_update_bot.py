@@ -24,7 +24,7 @@ WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from core_lib.logger import logger  # noqa: E402
+from core_services.logger import logger  # noqa: E402
 
 DISCOVERY_URL: str = "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest"
 if not DISCOVERY_URL.startswith(("http:", "https:")):

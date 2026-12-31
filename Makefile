@@ -50,21 +50,21 @@ install: venv
 
 lint: install
 	@echo "[make lint] Running ruff check and format verification..."
-	@$(RUFF) check core_lib scripts tests
-	@$(RUFF) format --check core_lib scripts tests
+	@$(RUFF) check core_services scripts tests
+	@$(RUFF) format --check core_services scripts tests
 
 format: install
 	@echo "[make format] Fixing and formatting code with ruff..."
-	@$(RUFF) check --fix core_lib scripts tests
-	@$(RUFF) format core_lib scripts tests
+	@$(RUFF) check --fix core_services scripts tests
+	@$(RUFF) format core_services scripts tests
 
 typecheck: install
 	@echo "[make typecheck] Running mypy..."
-	@$(MYPY) core_lib scripts tests
+	@$(MYPY) core_services scripts tests
 
 security: install
 	@echo "[make security] Running bandit and pip-audit..."
-	@$(BANDIT) -c pyproject.toml -r core_lib/ scripts/ -ll
+	@$(BANDIT) -c pyproject.toml -r core_services/ scripts/ -ll
 	@$(PYTHON) -m pip_audit --desc --local
 
 test: install
