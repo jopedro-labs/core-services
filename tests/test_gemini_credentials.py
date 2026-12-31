@@ -1,4 +1,4 @@
-"""Unit tests for core_lib.gemini credentials loader and environment management."""
+"""Unit tests for core_services.gemini credentials loader and environment management."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from core_lib.gemini.credentials import (
+from core_services.gemini.credentials import (
     get_gemini_api_key,
     get_gemini_model,
     load_gemini_credentials,

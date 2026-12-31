@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from core_lib.file_utils import load_file_content
+from core_services.file_utils import load_file_content
 
 
 def test_returns_content_for_existing_file(tmp_path: Path) -> None:
@@ -12,7 +12,7 @@ def test_returns_content_for_existing_file(tmp_path: Path) -> None:
 
 
 def test_returns_empty_string_for_nonexistent_file() -> None:
-    assert load_file_content("/tmp/__nonexistent_core_lib_test__.txt") == ""
+    assert load_file_content("/tmp/__nonexistent_core_services_test__.txt") == ""
 
 
 def test_returns_empty_string_for_directory(tmp_path: Path) -> None:

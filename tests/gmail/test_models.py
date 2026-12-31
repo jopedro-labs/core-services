@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from core_lib.gmail.models import (
+from core_services.gmail.models import (
     AttachmentMetadata,
     BatchOperationResult,
     GmailLabel,

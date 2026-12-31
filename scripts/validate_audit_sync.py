@@ -16,7 +16,7 @@ WORKSPACE_ROOT: Path = Path(__file__).resolve().parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_ROOT))
 
-from core_lib.logger import logger  # noqa: E402
+from core_services.logger import logger  # noqa: E402
 
 EXPECTED_SECTIONS: list[str] = [
     "## 1. Missing Local Files & Environment Setup",
@@ -25,7 +25,7 @@ EXPECTED_SECTIONS: list[str] = [
 ]
 
 MONITORED_PATHS: tuple[str, ...] = (
-    "core_lib/",
+    "core_services/",
     "scripts/",
     "pyproject.toml",
     ".github/workflows/",

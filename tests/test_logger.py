@@ -1,6 +1,6 @@
 import pytest
 
-from core_lib.logger import Logger, get_logger, logger
+from core_services.logger import Logger, get_logger, logger
 
 
 def test_info_outputs_to_stdout(capsys: pytest.CaptureFixture[str]) -> None:

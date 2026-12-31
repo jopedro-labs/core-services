@@ -25,16 +25,20 @@ core-services @ git+https://github.com/jopedro-labs/core-services.git@v0.1.0
 core-services[gdrive,gmail,discord] @ git+https://github.com/jopedro-labs/core-services.git@v0.1.0
 ```
 
+> **Breaking Migration Note:** The importable Python package is `core_services` (renamed from
+> `core_lib`). External consumers importing `core_lib.*` must update imports to `core_services.*`
+> and re-install the package (e.g. `make install` for local editable checkouts).
+
 ---
 
 ## Modules & Tools
 
-### `core_lib.logger`
+### `core_services.logger`
 
 ANSI-colored terminal logger. Outputs to stdout (or stderr for errors) with timestamps. No file persistence.
 
 ```python
-from core_lib.logger import get_logger, logger
+from core_services.logger import get_logger, logger
 
 # Use the pre-instantiated singleton
 logger.info("Starting job")
@@ -54,29 +58,32 @@ log.info("Operational message")
 You can also instantiate `Logger` directly if you need an isolated instance:
 
 ```python
-from core_lib.logger import Logger
+from core_services.logger import Logger
 
 my_logger = Logger()
 ```
 
 #### Operational Logging Convention
 
-* **Standardized Logging**: All operational updates, progress logs, and errors across `core_lib/` and automation scripts in `scripts/` MUST use `core_lib.logger` (`get_logger()` or `logger`) with proper log levels (`info`, `success`, `warning`, `error`, `exception`).
+* **Standardized Logging**: All operational updates, progress logs, and errors across
+  `core_services/` and automation scripts in `scripts/` MUST use `core_services.logger`
+  (`get_logger()` or `logger`) with proper log levels (`info`, `success`, `warning`, `error`,
+  `exception`).
 * **CLI Exception**: `print()` is strictly reserved for scripts whose primary interface contract is explicit CLI stdout/piping output (e.g., `scripts/gdrive_diff.py` outputting JSON for shell pipes such as `python scripts/gdrive_diff.py | jq .`). Operational messages in CLI tools use `logger`.
 
-### `core_lib.file_utils`
+### `core_services.file_utils`
 
 Safe file reading utilities. Always returns a string — never raises.
 
 ```python
-from core_lib.file_utils import load_file_content
+from core_services.file_utils import load_file_content
 
 content = load_file_content("/path/to/file.txt")  # "" if missing or unreadable
 ```
 
 ---
 
-### `core_lib.gdrive`
+### `core_services.gdrive`
 
 Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `[gdrive]` extra.
 
@@ -103,7 +110,10 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
   ```
 
 * **Deterministic Structural Diff First:** Compares full Discovery JSON documents (`scripts/gdrive_diff.py`), calculating exact deltas across methods, parameters, types, enums, and schemas to establish an authoritative baseline impact level (`LOW`, `MEDIUM`, `HIGH`).
-* **Gemini AI Revision Advisor:** When an API revision change is detected, the agent (`scripts/gemini_gdrive_advisor.py`) analyzes the deterministic delta against the active methods in `core_lib/gdrive/` using the official `google-genai` SDK and the configured `GEMINI_MODEL`, enforcing anti-hallucination guardrails and authority ceiling rules.
+* **Gemini AI Revision Advisor:** When an API revision change is detected, the agent
+  (`scripts/gemini_gdrive_advisor.py`) analyzes the deterministic delta against the active methods
+  in `core_services/gdrive/` using the official `google-genai` SDK and the configured
+  `GEMINI_MODEL`, enforcing anti-hallucination guardrails and authority ceiling rules.
 * **Refined GitHub Issues & Aligned Discord Alerts:** Generates an actionable, structured Markdown report directly in the GitHub Issue and sends aligned Discord notifications sharing the same severity and executive summary.
 * **State Persistence & Resilience:** Persists Discovery states and revision numbers in the `bot-state` branch with automated rebase-retry loops via ephemeral git worktrees before issue creation. Can also be executed directly:
 
@@ -115,7 +125,9 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
 **Authentication, Error Handling & Credential Hygiene:**
 * **Fail-Fast Client Initialization (`_get_service()`):** In non-interactive mode (`allow_interactive_login=False`, the default), `_get_service()` logs diagnostic context and propagates initialization and authentication failures instead of silently returning `None`:
   * `FileNotFoundError`: OAuth2 client secret and/or token file is missing.
-  * `GoogleAuthError` (exported via `core_lib.gdrive`): token cannot be parsed, is expired without a refresh token, fails refresh (`RefreshError` / `invalid_grant` or `google.auth.exceptions.GoogleAuthError`), or no valid credentials are available.
+  * `GoogleAuthError` (exported via `core_services.gdrive`): token cannot be parsed, is expired
+    without a refresh token, fails refresh (`RefreshError` / `invalid_grant` or
+    `google.auth.exceptions.GoogleAuthError`), or no valid credentials are available.
   * `RuntimeError`: building the Google Drive API v3 client via `build("drive", "v3", ...)` fails.
 * **Upload Contract (`upload_file()`):**
   * Validates local file existence (`path.is_file()`) **before** initializing the Drive client; missing paths or directories log a warning and return `None` without triggering or conflating auth errors.
@@ -137,7 +149,7 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
   (`gdrive_token.json`) strictly outside the repository under
   `<config_dir>/credentials/google/<account>/` with restrictive permissions (`0600` on files,
   `0700` on newly created account/credential directories — enforced automatically by
-  `core_lib.gdrive.gdrive_auth`). Store concrete account identifiers in local ignored `.env`
+  `core_services.gdrive.gdrive_auth`). Store concrete account identifiers in local ignored `.env`
   overrides or GitHub Actions secrets/variables (repository or organization scope), never as
   tracked literals in source code or public docs. Never commit credentials, tokens, or `.env`.
 
@@ -145,10 +157,13 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
   * **Isolated State Directory:** Restores and preserves state artifacts under
     `~/.local/state/core-services/gdrive-monitor` (or `GDRIVE_MONITOR_STATE_DIR` / `--state-dir`),
     keeping the main working tree clean.
-  * **Deterministic Diff & Gemini Advisor:** Invokes Gemini (`GEMINI_MODEL`) semantic reasoning when revisions change or when `--force-advisor` is passed, loading credentials from `<config_dir>/credentials/api.env` (or `GEMINI_ENV_PATH`, via `core_lib.gemini`).
+  * **Deterministic Diff & Gemini Advisor:** Invokes Gemini (`GEMINI_MODEL`) semantic reasoning
+    when revisions change or when `--force-advisor` is passed, loading credentials from
+    `<config_dir>/credentials/api.env` (or `GEMINI_ENV_PATH`, via `core_services.gemini`).
   * **Safe Git Persistence via Temporary Worktree:** Sets up an ephemeral git worktree in `/tmp` tracking `origin/bot-state`, commits updated state (`chore(monitor): update Google Drive API revision state [skip ci]`), pushes with backoff retries (up to 3 attempts), and guarantees worktree cleanup in a `finally` block without ever dirtying or switching branches in the local repository.
   * **GitHub Issue Synchronization (`gh` CLI):** Searches and updates existing open tracking issues or creates new issues labeled `api-monitor`, `needs-review`, and `impact-<level>`. On network/parse failure, opens or comments on `api-monitor,bug` issues.
-  * **Discord Operational Notifications:** Dispatches aligned status alerts via `core_lib.discord` loading `${CONFIG_DIR}/credentials/discord/discord.env`.
+  * **Discord Operational Notifications:** Dispatches aligned status alerts via
+    `core_services.discord` loading `${CONFIG_DIR}/credentials/discord/discord.env`.
   * **Markdown Execution Logging:** Chronologically records run summaries into a Markdown log
     file (e.g. `~/.local/state/core-services/gdrive-monitor/gdrive-monitor-bot-logs.md`),
     configured via `--log-file` or `GDRIVE_LOG_FILE`. Prepends newest entries right under the
@@ -187,8 +202,8 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
 | `GDRIVE_LOG_FILE`          | `None`                                               | Optional Markdown log file path for execution history       |
 
 ```python
-from core_lib.config import get_gdrive_credentials_path, get_gdrive_token_path
-from core_lib.gdrive import GDriveService, GoogleAuthError
+from core_services.config import get_gdrive_credentials_path, get_gdrive_token_path
+from core_services.gdrive import GDriveService, GoogleAuthError
 
 # uses env vars or defaults (derived from CORE_LIB_CONFIG_DIR / CONFIG_DIR / ~/.config)
 drive = GDriveService()
@@ -219,7 +234,7 @@ drive.get_file_modified_time("screenshot.png")
 
 ---
 
-### `core_lib.gmail`
+### `core_services.gmail`
 
 Domain-agnostic Gmail API client using OAuth 2.0. Requires the `[gmail]` extra.
 
@@ -231,8 +246,8 @@ Domain-agnostic Gmail API client using OAuth 2.0. Requires the `[gmail]` extra.
 * **Safe Deletion & Exponential Backoff:** Transient error retries (`429`, `5xx`) and reversible trash operations (`move_to_trash`) vs. permanent batch deletion (`delete_permanently`).
 
 ```python
-from core_lib.config import get_credentials_dir, get_gdrive_credentials_path
-from core_lib.gmail import GmailClient
+from core_services.config import get_credentials_dir, get_gdrive_credentials_path
+from core_services.gmail import GmailClient
 
 # Initialize client with OAuth credentials and a Gmail-scoped token file
 client = GmailClient.from_credentials_files(
@@ -260,7 +275,7 @@ for msg_id in message_ids:
 
 ---
 
-### `core_lib.discord`
+### `core_services.discord`
 
 Discord notification client supporting both Bot API (with dynamic channel targeting) and Webhook URLs. Requires the `[discord]` extra.
 
@@ -271,7 +286,7 @@ Discord notification client supporting both Bot API (with dynamic channel target
 * **Context Manager Support:** Clean resource management using `with` statements
 
 ```python
-from core_lib.discord import DiscordNotifier, DiscordNotificationError
+from core_services.discord import DiscordNotifier, DiscordNotificationError
 
 # Using a Bot Token for dynamic channel targeting
 try:
@@ -297,7 +312,7 @@ notifier.close()
 
 ---
 
-### `core_lib.config`
+### `core_services.config`
 
 Centralized configuration directory and portable credential path resolution.
 
@@ -313,7 +328,7 @@ Centralized configuration directory and portable credential path resolution.
 * **Zero Hardcoded Paths:** Completely portable across environments, users, containers, and CI runners.
 
 ```python
-from core_lib.config import (
+from core_services.config import (
     get_config_dir,
     get_credentials_dir,
     get_discord_env_path,
@@ -329,7 +344,7 @@ gemini_env = get_gemini_env_path()  # <config_dir> / "credentials/api.env"
 
 ---
 
-### `core_lib.gemini`
+### `core_services.gemini`
 
 Centralized configuration and credential resolution for Google Gemini AI.
 
@@ -339,7 +354,7 @@ Centralized configuration and credential resolution for Google Gemini AI.
 * **Centralized Local Credentials:** Reads configuration from `<config_dir>/credentials/api.env` (overrideable via `GEMINI_ENV_PATH` or an explicit `env_path` argument).
 
 ```python
-from core_lib.gemini import get_gemini_api_key, get_gemini_model, load_gemini_credentials
+from core_services.gemini import get_gemini_api_key, get_gemini_model, load_gemini_credentials
 
 # Load credentials strictly from local configuration or environment
 api_key, model_name = load_gemini_credentials()
@@ -388,10 +403,10 @@ make audit-with-report                   # writes audit-report.json and audit-re
 Direct `.venv` verification commands (matching `Makefile` and `pyproject.toml`):
 
 ```bash
-.venv/bin/ruff check core_lib scripts tests
-.venv/bin/ruff format --check core_lib scripts tests
-.venv/bin/mypy core_lib scripts tests
-.venv/bin/python3 -m bandit -c pyproject.toml -r core_lib/ scripts/ -ll
+.venv/bin/ruff check core_services scripts tests
+.venv/bin/ruff format --check core_services scripts tests
+.venv/bin/mypy core_services scripts tests
+.venv/bin/python3 -m bandit -c pyproject.toml -r core_services/ scripts/ -ll
 .venv/bin/python3 -m pip_audit --desc --local
 .venv/bin/python3 scripts/validate_audit_sync.py
 .venv/bin/pytest --tb=short
@@ -404,7 +419,7 @@ Quality, security, and audit tooling:
 | `pytest` | Unit & integration test suite (`tests/`) | `make test` / `pyproject.toml` |
 | `ruff` | Linting, import sorting, and formatting (`py314`, 100 chars) | `make lint` / `make format` / `pyproject.toml` |
 | `mypy` | Strict static type checking (Python `3.14`) | `make typecheck` / `pyproject.toml` |
-| `bandit` | Static security scan (`core_lib/`, `scripts/`) | `make security` / `pyproject.toml` |
+| `bandit` | Static security scan (`core_services/`, `scripts/`) | `make security` / `pyproject.toml` |
 | `pip-audit` | Local environment dependency vulnerability scan | `make security` / `repo-sentinel` |
 | `gitleaks` | Working-tree and Git history secret scanning | Executed via `repo-sentinel` baseline audit |
 | `validate_audit_sync.py` | Validates `AUDIT.md` structure and change-sync | `make validate-audit` / CI (`--enforce-sync`) |
@@ -416,10 +431,10 @@ Individual Makefile targets:
 | :--- | :--- |
 | `make venv` | Create Python 3.14 virtual environment (`.venv`) and upgrade packaging tools |
 | `make install` | Install package in editable mode with `dev`, `gdrive`, `gmail`, and `discord` extras |
-| `make lint` | Run Ruff lint and format checks across `core_lib`, `scripts`, and `tests` |
-| `make format` | Auto-fix lint issues and format code with Ruff across `core_lib`, `scripts`, and `tests` |
-| `make typecheck` | Run `mypy` static type checks across `core_lib`, `scripts`, and `tests` |
-| `make security` | Run `bandit` (using `pyproject.toml` on `core_lib/` and `scripts/`) and `pip-audit` |
+| `make lint` | Run Ruff lint and format checks across `core_services`, `scripts`, and `tests` |
+| `make format` | Auto-fix lint issues and format code with Ruff across `core_services`, `scripts`, and `tests` |
+| `make typecheck` | Run `mypy` static type checks across `core_services`, `scripts`, and `tests` |
+| `make security` | Run `bandit` (using `pyproject.toml` on `core_services/` and `scripts/`) and `pip-audit` |
 | `make test` | Execute test suite with `pytest --tb=short` |
 | `make validate-audit` | Validate `AUDIT.md` structure and checklist syntax (`scripts/validate_audit_sync.py`) |
 | `make audit-with-report` | Run `repo-sentinel` audit and generate `audit-report.json` and `audit-report.md` |

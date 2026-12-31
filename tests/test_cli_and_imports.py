@@ -17,13 +17,13 @@ def test_gdrive_update_bot_cli_execution() -> None:
 def test_subpackages_importable_independently() -> None:
     """Verify that importing core subpackages works cleanly in separate processes."""
     subpackages = [
-        "core_lib.logger",
-        "core_lib.file_utils",
-        "core_lib.config",
-        "core_lib.discord",
-        "core_lib.gdrive",
-        "core_lib.gmail",
-        "core_lib.gemini",
+        "core_services.logger",
+        "core_services.file_utils",
+        "core_services.config",
+        "core_services.discord",
+        "core_services.gdrive",
+        "core_services.gmail",
+        "core_services.gemini",
     ]
     for pkg in subpackages:
         res = subprocess.run(  # noqa: S603

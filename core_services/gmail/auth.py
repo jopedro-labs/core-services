@@ -13,7 +13,7 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import Resource, build
 
-from core_lib.gmail.exceptions import GmailAuthError
+from core_services.gmail.exceptions import GmailAuthError
 
 DEFAULT_GMAIL_SCOPES: tuple[str, ...] = ("https://mail.google.com/",)
 _TOKEN_FILE_MODE: int = 0o600

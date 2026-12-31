@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from core_lib.logger import logger
+from core_services.logger import logger
 
 
 def load_file_content(filepath: Path | str) -> str:

@@ -44,6 +44,11 @@ all modules and automated scripts.
   metadata, repository URLs, documentation, systemd unit paths, Makefile help, and monitor
   identifiers from `core-lib` to `core-services` while keeping Python `core_lib` import paths
   and per-account GDrive credential subpaths intact.
+- [x] **Python Package Rename (`core_lib` to `core_services`)**: Renamed the importable Python
+  package directory from `core_lib/` to `core_services/` and updated internal imports, exports,
+  docstrings, `scripts/`, `tests/`, `pyproject.toml`, `Makefile`, `.github/workflows/ci.yml`,
+  `README.md`, and `.gemini/GDRIVE_BOT.md` to use `core_services` as the canonical module name
+  while preserving per-account GDrive credential subpath structure.
 
 ---
 

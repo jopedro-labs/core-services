@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from core_lib.discord.discord_service import DiscordNotificationError
+from core_services.discord.discord_service import DiscordNotificationError
 from scripts.run_gdrive_monitor_local import (
     DEFAULT_STATE_DIR,
     append_markdown_log,

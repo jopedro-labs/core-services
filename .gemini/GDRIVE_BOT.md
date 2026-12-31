@@ -4,7 +4,12 @@
 This autonomous agent analyzes Google Drive API revision changes detected during local monitor
 execution or scheduled runs in the **`core-services`** repository.
 
-To eliminate AI hallucinations, false positives, and diverging evaluations, the agent operates on **ground truth data**: it first computes a compact, deterministic structural diff between the previous and current Google Drive v3 Discovery documents (schemas, endpoints, parameters, and properties). The deterministic diff establishes the **authoritative structural baseline**, while Gemini refines and contextualizes the impact strictly on the methods used in `core_lib/gdrive/` to generate a high-signal GitHub Issue and an aligned Discord alert.
+To eliminate AI hallucinations, false positives, and diverging evaluations, the agent operates on
+**ground truth data**: it first computes a compact, deterministic structural diff between the
+previous and current Google Drive v3 Discovery documents (schemas, endpoints, parameters, and
+properties). The deterministic diff establishes the **authoritative structural baseline**, while
+Gemini refines and contextualizes the impact strictly on the methods used in
+`core_services/gdrive/` to generate a high-signal GitHub Issue and an aligned Discord alert.
 
 ---
 
@@ -18,19 +23,23 @@ To eliminate AI hallucinations, false positives, and diverging evaluations, the 
    - **Precedence Rule**:
      - If the deterministic baseline is `LOW` (pure metadata or benign additions), the LLM **cannot** elevate it to `HIGH`.
      - The Gemini advisor can only adjust severity within strict bounds:
-       - May upgrade `LOW` to `MEDIUM` if an added field/flag directly affects an active workflow in `core_lib/gdrive/`.
-       - May downgrade `HIGH` or `MEDIUM` to `LOW` if the modified/removed endpoint is completely absent from `core_lib/gdrive/` (zero codebase exposure).
+       - May upgrade `LOW` to `MEDIUM` if an added field/flag directly affects an active workflow
+         in `core_services/gdrive/`.
+       - May downgrade `HIGH` or `MEDIUM` to `LOW` if the modified/removed endpoint is completely
+         absent from `core_services/gdrive/` (zero codebase exposure).
      - The advisor script enforces these guardrails and exports a **single, resolved `impact_level`** to `$GITHUB_OUTPUT`.
 
 2. **Compact Diff & Prompt Token Budget**:
    - The full Discovery document is large (~150KB+ JSON). Sending entire JSONs risks hitting timeouts and inflating latency.
    - The diff engine (`scripts/gdrive_diff.py`) extracts **only structural deltas** (added/removed/modified endpoints, parameters, schema properties) into a compact JSON (~2-5KB).
-   - Only this compact delta plus relevant API call signatures extracted from `core_lib/gdrive/` are sent in the Gemini prompt.
+   - Only this compact delta plus relevant API call signatures extracted from
+     `core_services/gdrive/` are sent in the Gemini prompt.
 
 3. **Clear Separation of Facts vs Inferences**:
    - The generated report explicitly distinguishes:
      - **Verified Schema Diff (Deterministic Fact)**: Added/removed methods, fields, parameters.
-     - **AI Impact Assessment (Hypothesis/Review)**: How these specific changes map to existing methods in `core_lib/gdrive/` (`files().list`, `files().create`, `about().get`, etc.).
+     - **AI Impact Assessment (Hypothesis/Review)**: How these specific changes map to existing
+       methods in `core_services/gdrive/` (`files().list`, `files().create`, `about().get`, etc.).
 
 4. **Strict Scope Separation**:
    - Execution errors (`result == 'error'`, network/DNS timeouts, HTTP 5xx) are **infrastructure issues** and bypass the Gemini advisor.
@@ -66,7 +75,7 @@ To prevent duplicate issues and broken state, the execution order enforces:
          │
          ▼
 [Gemini Revision Advisor: scripts/gemini_gdrive_advisor.py]
-  ├─ Scans `core_lib/gdrive/` for API call signatures
+  ├─ Scans `core_services/gdrive/` for API call signatures
   ├─ Calls Gemini API ($GEMINI_MODEL) with 20s timeout
   ├─ Applies authority rules (reconciles deterministic baseline vs Gemini assessment)
   ├─ Outputs final markdown report (`reports/gdrive_revision_analysis.md`)
@@ -97,10 +106,10 @@ To prevent duplicate issues and broken state, the execution order enforces:
    - `.github/api-revisions/drive-v3-discovery.json`: Previous full Discovery document.
 2. **Current Discovery Document**:
    - Fetched live from `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`.
-3. **Target Codebase (`core_lib/gdrive/`)**:
-   - `core_lib/gdrive/gdrive_service.py`
-   - `core_lib/gdrive/gdrive_helpers.py`
-   - `core_lib/gdrive/gdrive_auth.py`
+3. **Target Codebase (`core_services/gdrive/`)**:
+   - `core_services/gdrive/gdrive_service.py`
+   - `core_services/gdrive/gdrive_helpers.py`
+   - `core_services/gdrive/gdrive_auth.py`
 4. **Transient Runner Artifacts**:
    - Generated reports reside under `reports/` (e.g. `reports/gdrive_revision_analysis.md`), which is listed in `.gitignore` to avoid unintended dirty working directory states.
 
@@ -135,10 +144,12 @@ To prevent duplicate issues and broken state, the execution order enforces:
   - `File`: Added field `sha256Checksum` (read-only) (example).
 - *(If no functional changes were detected)*: "No schema or parameter modifications detected. Changes are limited to documentation or metadata updates."
 
-### 3. Impact Assessment on `core_lib.gdrive` (AI Evaluation)
-- **Monitored Methods Used in Repo**: (e.g. `files().get`, `files().create`, `files().list`, `about().get`).
+### 3. Impact Assessment on `core_services.gdrive` (AI Evaluation)
+- **Monitored Methods Used in Repo**: (e.g. `files().get`, `files().create`, `files().list`,
+  `about().get`).
 - **Potential Breaking Risk**: `None | Low | High` (with rationale grounded strictly in the diff).
-- **Affected Files**: e.g., `core_lib/gdrive/gdrive_service.py` if an altered method is called there.
+- **Affected Files**: e.g., `core_services/gdrive/gdrive_service.py` if an altered method is called
+  there.
 
 ### 4. Developer Action Checklist
 - [ ] Review Google Drive API official changelog.

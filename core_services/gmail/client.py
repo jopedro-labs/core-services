@@ -10,14 +10,14 @@ from typing import Any, TypeVar
 from googleapiclient.discovery import Resource
 from googleapiclient.errors import HttpError
 
-from core_lib.gmail.auth import build_gmail_service, load_or_refresh_credentials
-from core_lib.gmail.exceptions import (
+from core_services.gmail.auth import build_gmail_service, load_or_refresh_credentials
+from core_services.gmail.exceptions import (
     GmailApiError,
     GmailNotFoundError,
     GmailPermissionError,
     GmailRateLimitError,
 )
-from core_lib.gmail.models import (
+from core_services.gmail.models import (
     AttachmentMetadata,
     BatchOperationResult,
     GmailLabel,

@@ -1,13 +1,13 @@
 """Public interface for the Gmail service module in core-services."""
 
-from core_lib.gmail.auth import (
+from core_services.gmail.auth import (
     DEFAULT_GMAIL_SCOPES,
     build_gmail_service,
     extract_account_email,
     load_or_refresh_credentials,
 )
-from core_lib.gmail.client import GmailClient
-from core_lib.gmail.exceptions import (
+from core_services.gmail.client import GmailClient
+from core_services.gmail.exceptions import (
     GmailApiError,
     GmailAuthError,
     GmailNotFoundError,
@@ -15,7 +15,7 @@ from core_lib.gmail.exceptions import (
     GmailRateLimitError,
     GmailServiceError,
 )
-from core_lib.gmail.models import (
+from core_services.gmail.models import (
     AttachmentMetadata,
     BatchOperationResult,
     GmailLabel,

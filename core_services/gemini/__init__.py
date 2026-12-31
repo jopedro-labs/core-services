@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core_lib.gemini.credentials import (
+from core_services.gemini.credentials import (
     DEFAULT_GEMINI_ENV_PATH,
     get_gemini_api_key,
     get_gemini_model,

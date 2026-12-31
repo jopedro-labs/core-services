@@ -6,13 +6,13 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from core_lib.gmail.auth import (
+from core_services.gmail.auth import (
     _write_token_file,
     build_gmail_service,
     extract_account_email,
     load_or_refresh_credentials,
 )
-from core_lib.gmail.exceptions import GmailAuthError
+from core_services.gmail.exceptions import GmailAuthError
 
 
 def test_load_credentials_from_valid_token_file(tmp_path: Path) -> None:
@@ -26,7 +26,7 @@ def test_load_credentials_from_valid_token_file(tmp_path: Path) -> None:
     mock_creds.expired = False
     mock_creds.has_scopes.return_value = True
 
-    patch_target = "core_lib.gmail.auth.Credentials.from_authorized_user_file"
+    patch_target = "core_services.gmail.auth.Credentials.from_authorized_user_file"
     with patch(patch_target, return_value=mock_creds):
         creds = load_or_refresh_credentials(
             client_secrets_path=secrets_file,
@@ -50,7 +50,7 @@ def test_load_credentials_refreshes_expired_token(tmp_path: Path) -> None:
     mock_creds.has_scopes.return_value = True
     mock_creds.to_json.return_value = '{"token": "refreshed"}'
 
-    patch_target = "core_lib.gmail.auth.Credentials.from_authorized_user_file"
+    patch_target = "core_services.gmail.auth.Credentials.from_authorized_user_file"
     with patch(patch_target, return_value=mock_creds):
         creds = load_or_refresh_credentials(
             client_secrets_path=secrets_file,
@@ -74,7 +74,7 @@ def test_load_credentials_scope_mismatch_raises_when_non_interactive(tmp_path: P
     mock_creds.expired = False
     mock_creds.has_scopes.return_value = False
 
-    patch_target = "core_lib.gmail.auth.Credentials.from_authorized_user_file"
+    patch_target = "core_services.gmail.auth.Credentials.from_authorized_user_file"
     with (
         patch(patch_target, return_value=mock_creds),
         pytest.raises(GmailAuthError, match="Valid OAuth token missing or expired"),
@@ -127,7 +127,7 @@ def test_load_credentials_interactive_flow_success(tmp_path: Path) -> None:
     mock_flow.run_local_server.return_value = mock_creds
 
     with patch(
-        "core_lib.gmail.auth.InstalledAppFlow.from_client_secrets_file",
+        "core_services.gmail.auth.InstalledAppFlow.from_client_secrets_file",
         return_value=mock_flow,
     ) as mock_flow_init:
         creds = load_or_refresh_credentials(
@@ -167,7 +167,7 @@ def test_load_credentials_hardens_permissive_token_file(tmp_path: Path) -> None:
     mock_creds.expired = False
     mock_creds.has_scopes.return_value = True
 
-    patch_target = "core_lib.gmail.auth.Credentials.from_authorized_user_file"
+    patch_target = "core_services.gmail.auth.Credentials.from_authorized_user_file"
     with patch(patch_target, return_value=mock_creds):
         load_or_refresh_credentials(
             client_secrets_path=secrets_file,
@@ -183,7 +183,7 @@ def test_build_gmail_service() -> None:
     mock_creds = MagicMock()
     mock_built_service = MagicMock()
 
-    with patch("core_lib.gmail.auth.build", return_value=mock_built_service) as mock_build:
+    with patch("core_services.gmail.auth.build", return_value=mock_built_service) as mock_build:
         service = build_gmail_service(mock_creds)
 
     mock_build.assert_called_once_with("gmail", "v1", credentials=mock_creds, cache_discovery=False)

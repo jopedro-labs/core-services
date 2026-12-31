@@ -1,4 +1,4 @@
-"""Unit tests for core_lib.config portable path and directory resolution."""
+"""Unit tests for core_services.config portable path and directory resolution."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from core_lib.config import (
+from core_services.config import (
     get_config_dir,
     get_credentials_dir,
     get_discord_env_path,
@@ -15,9 +15,9 @@ from core_lib.config import (
     get_gdrive_token_path,
     get_gemini_env_path,
 )
-from core_lib.discord.discord_service import load_discord_webhook
-from core_lib.gdrive.gdrive_auth import get_google_service_credentials
-from core_lib.gemini.credentials import load_gemini_credentials
+from core_services.discord.discord_service import load_discord_webhook
+from core_services.gdrive.gdrive_auth import get_google_service_credentials
+from core_services.gemini.credentials import load_gemini_credentials
 
 
 def test_get_config_dir_default(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -33,7 +33,9 @@ def test_get_config_dir_override(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     assert get_config_dir() == custom_dir
 
 
-def test_core_lib_config_dir_precedence(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_core_services_config_dir_precedence(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     primary_dir: Path = tmp_path / "primary"
     secondary_dir: Path = tmp_path / "secondary"
     monkeypatch.setenv("CORE_LIB_CONFIG_DIR", str(primary_dir))

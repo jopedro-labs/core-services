@@ -4,7 +4,7 @@ Helper functions for Google Drive validation and utilities.
 
 from __future__ import annotations
 
-from core_lib.logger import logger
+from core_services.logger import logger
 
 
 def sanitize_gdrive_folder_id(folder_id: str | None) -> str | None:
@@ -41,7 +41,7 @@ def verify_gdrive_folder_access(folder_id: str, credentials_path: str | None = N
         True if the folder is accessible and valid, False otherwise.
     """
     try:
-        from core_lib.gdrive.gdrive_service import GDriveService
+        from core_services.gdrive.gdrive_service import GDriveService
 
         drive_service = GDriveService(
             credentials_path=credentials_path,

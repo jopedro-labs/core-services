@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
-from core_lib.discord.discord_service import (
+from core_services.discord.discord_service import (
     DiscordNotificationError,
     DiscordNotifier,
     load_discord_webhook,

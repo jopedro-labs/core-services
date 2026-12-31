@@ -116,11 +116,11 @@ def test_get_changed_files_success() -> None:
         mock_run.return_value = subprocess.CompletedProcess(
             args=["git", "diff", "--name-only"],
             returncode=0,
-            stdout="core_lib/gdrive/types.py\nAUDIT.md\n",
+            stdout="core_services/gdrive/types.py\nAUDIT.md\n",
             stderr="",
         )
         files = get_changed_files()
-        assert files == ["core_lib/gdrive/types.py", "AUDIT.md"]
+        assert files == ["core_services/gdrive/types.py", "AUDIT.md"]
 
 
 def test_get_changed_files_with_base_ref() -> None:
@@ -177,14 +177,14 @@ def test_get_changed_files_falls_back_to_origin_base_ref() -> None:
         subprocess.CompletedProcess(
             args=["git", "diff", "--name-only", "origin/main"],
             returncode=0,
-            stdout="core_lib/config.py\nAUDIT.md\n",
+            stdout="core_services/config.py\nAUDIT.md\n",
             stderr="",
         ),
     ]
     with patch("subprocess.run", side_effect=side_effects) as mock_run:
         files = get_changed_files(base_ref="main")
 
-    assert files == ["core_lib/config.py", "AUDIT.md"]
+    assert files == ["core_services/config.py", "AUDIT.md"]
     assert mock_run.call_count == 2
     assert mock_run.call_args_list[1].args[0] == ["git", "diff", "--name-only", "origin/main"]
 
@@ -204,7 +204,7 @@ def test_validate_change_sync_no_changes() -> None:
 def test_validate_change_sync_code_changed_without_audit() -> None:
     with patch(
         "scripts.validate_audit_sync.get_changed_files",
-        return_value=["core_lib/gdrive/gdrive_service.py", "README.md"],
+        return_value=["core_services/gdrive/gdrive_service.py", "README.md"],
     ):
         assert validate_change_sync() is False
 
@@ -212,7 +212,7 @@ def test_validate_change_sync_code_changed_without_audit() -> None:
 def test_validate_change_sync_code_and_audit_changed() -> None:
     with patch(
         "scripts.validate_audit_sync.get_changed_files",
-        return_value=["core_lib/gdrive/gdrive_service.py", "AUDIT.md"],
+        return_value=["core_services/gdrive/gdrive_service.py", "AUDIT.md"],
     ):
         assert validate_change_sync() is True
 
@@ -256,6 +256,6 @@ def test_main_cli_enforce_sync_failure(tmp_path: Path, monkeypatch: pytest.Monke
     monkeypatch.setattr("sys.argv", test_args)
     with patch(
         "scripts.validate_audit_sync.get_changed_files",
-        return_value=["core_lib/logger/logger.py"],
+        return_value=["core_services/logger/logger.py"],
     ):
         assert main() == 1

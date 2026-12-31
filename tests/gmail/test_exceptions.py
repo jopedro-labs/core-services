@@ -1,6 +1,6 @@
 """Tests for typed Gmail service exceptions."""
 
-from core_lib.gmail.exceptions import (
+from core_services.gmail.exceptions import (
     GmailApiError,
     GmailAuthError,
     GmailNotFoundError,
