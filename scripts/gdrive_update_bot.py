@@ -60,7 +60,7 @@ def fetch_discovery_data() -> tuple[dict[str, str], dict[str, Any]]:
         try:
             req = urllib.request.Request(
                 DISCOVERY_URL,
-                headers={"User-Agent": "core-lib-monitor/1.0"},
+                headers={"User-Agent": "core-services-monitor/1.0"},
             )
             with urllib.request.urlopen(req, timeout=TIMEOUT) as response:  # noqa: S310 # nosec B310
                 if response.status == 200:

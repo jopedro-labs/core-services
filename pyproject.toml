@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "core-lib"
+name = "core-services"
 version = "0.1.0"
 description = "Shared support library"
 requires-python = ">=3.14"
@@ -19,9 +19,9 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/jopedro-labs/core-lib"
-Repository = "https://github.com/jopedro-labs/core-lib"
-Issues = "https://github.com/jopedro-labs/core-lib/issues"
+Homepage = "https://github.com/jopedro-labs/core-services"
+Repository = "https://github.com/jopedro-labs/core-services"
+Issues = "https://github.com/jopedro-labs/core-services/issues"
 
 [project.optional-dependencies]
 gmail = [

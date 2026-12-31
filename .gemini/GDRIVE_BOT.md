@@ -1,7 +1,8 @@
 # Google Drive API Revision Advisor Agent (Gemini)
 
 ## Objective
-This autonomous agent analyzes Google Drive API revision changes detected during local monitor execution or scheduled runs in the **`core-lib`** repository. 
+This autonomous agent analyzes Google Drive API revision changes detected during local monitor
+execution or scheduled runs in the **`core-services`** repository.
 
 To eliminate AI hallucinations, false positives, and diverging evaluations, the agent operates on **ground truth data**: it first computes a compact, deterministic structural diff between the previous and current Google Drive v3 Discovery documents (schemas, endpoints, parameters, and properties). The deterministic diff establishes the **authoritative structural baseline**, while Gemini refines and contextualizes the impact strictly on the methods used in `core_lib/gdrive/` to generate a high-signal GitHub Issue and an aligned Discord alert.
 
@@ -89,7 +90,7 @@ To prevent duplicate issues and broken state, the execution order enforces:
 
 ---
 
-## Inputs & Contextual Artifacts (All within `core-lib`)
+## Inputs & Contextual Artifacts (All within `core-services`)
 
 1. **State Files** (persisted on `bot-state` branch):
    - `.github/api-revisions/gdrive-revision.json`: Previous metadata (`revision`, `version`, `title`).
@@ -152,7 +153,7 @@ To prevent duplicate issues and broken state, the execution order enforces:
 The Discord step consumes the uniform outputs exported by the agent. If the webhook fails (HTTP 4xx/5xx or secret unset), a warning is logged, but the workflow step completes successfully (`continue-on-error: true` or soft-exit), ensuring notification outages do not block pipeline execution:
 ```text
 📋 **Google Drive API Monitor** [Impact: HIGH]: Breaking change detected in files.list query parameters.
-🔗 Issue: https://github.com/jopedro-labs/core-lib/issues/123 | Run: https://...
+🔗 Issue: https://github.com/jopedro-labs/core-services/issues/123 | Run: https://...
 ```
 
 ---

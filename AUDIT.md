@@ -1,7 +1,10 @@
-# Codebase Audit Report: `core-lib`
+# Codebase Audit Report: `core-services`
 
 ## Executive Summary
-This document provides a factual, read-only comprehensive audit of the `core-lib` repository. It identifies missing runtime and test configurations, local environment dependencies, potential bugs, type annotations and code fragilities, brittle assumptions, and test coverage gaps across all modules and automated scripts.
+This document provides a factual, read-only comprehensive audit of the `core-services` repository.
+It identifies missing runtime and test configurations, local environment dependencies, potential
+bugs, type annotations and code fragilities, brittle assumptions, and test coverage gaps across
+all modules and automated scripts.
 
 ---
 
@@ -37,6 +40,10 @@ This document provides a factual, read-only comprehensive audit of the `core-lib
   `LICENSE`/`SECURITY.md` inheritance and private `repo-sentinel` extra in `pyproject.toml` and
   `README.md`; pinned GitHub Actions in `.github/workflows/ci.yml` to full 40-char commit SHAs
   and added `bandit` and `pip-audit` CI steps.
+- [x] **Repository & Metadata Rename (`core-lib` to `core-services`)**: Updated distribution
+  metadata, repository URLs, documentation, systemd unit paths, Makefile help, and monitor
+  identifiers from `core-lib` to `core-services` while keeping Python `core_lib` import paths
+  and per-account GDrive credential subpaths intact.
 
 ---
 

@@ -19,7 +19,7 @@ from scripts.validate_audit_sync import (
 
 SAMPLE_VALID_AUDIT: str = """# Repository Audit & Hygiene Tracking
 
-This document provides a factual, read-only comprehensive audit of the `core-lib` repository.
+This document provides a factual, read-only comprehensive audit of the `core-services` repository.
 
 ## 1. Missing Local Files & Environment Setup
 - [x] **Missing Environment Variables Configuration**:

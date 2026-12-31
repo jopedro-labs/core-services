@@ -45,7 +45,7 @@ from scripts.gemini_gdrive_advisor import (  # noqa: E402
     scan_local_gdrive_usage,
 )
 
-DEFAULT_STATE_DIR: Path = Path.home() / ".local" / "state" / "core-lib" / "gdrive-monitor"
+DEFAULT_STATE_DIR: Path = Path.home() / ".local" / "state" / "core-services" / "gdrive-monitor"
 MAX_PUSH_RETRIES: int = 3
 PUSH_RETRY_DELAY: float = 3.0
 SUBPROCESS_TIMEOUT: int = 60
@@ -422,12 +422,12 @@ def persist_state_to_bot_state(
         )
         if not user_check.stdout.strip():
             subprocess.run(
-                [git_bin, "config", "user.name", "core-lib-monitor[bot]"],
+                [git_bin, "config", "user.name", "core-services-monitor[bot]"],
                 cwd=temp_worktree_dir,
                 check=False,
                 timeout=SUBPROCESS_TIMEOUT,
             )
-            bot_email: str = "core-lib-monitor[bot]@users.noreply.github.com"
+            bot_email: str = "core-services-monitor[bot]@users.noreply.github.com"
             subprocess.run(
                 [git_bin, "config", "user.email", bot_email],
                 cwd=temp_worktree_dir,

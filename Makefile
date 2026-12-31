@@ -17,7 +17,7 @@ SYSTEMD_USER_DIR := $(HOME)/.config/systemd/user
 	clean clean-venv
 
 help:
-	@echo "core-lib -- Available commands:"
+	@echo "core-services -- Available commands:"
 	@echo "  make venv               - Create virtual environment (.venv)"
 	@echo "  make install            - Install package with gdrive, gmail, discord, and dev extras"
 	@echo "  make lint               - Run ruff lint and format checks"

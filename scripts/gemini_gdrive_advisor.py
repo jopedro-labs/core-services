@@ -101,7 +101,7 @@ def query_gemini(
     )
 
     prompt: str = f"""
-You are the Google Drive API Revision Advisor Agent for 'core-lib'.
+You are the Google Drive API Revision Advisor Agent for 'core-services'.
 Analyze the following verified structural diff between Google Drive API v3 revisions:
 Previous Revision: {prev_rev}
 Current Revision: {curr_rev}
