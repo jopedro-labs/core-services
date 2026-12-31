@@ -8,8 +8,8 @@ version = "0.1.0"
 description = "Shared support library"
 requires-python = ">=3.14"
 readme = "README.md"
-license = {text = "MIT"}
-authors = [{name = "jopedro-labs"}]
+license = { text = "MIT" }
+authors = [{ name = "jopedro-labs" }]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
@@ -48,7 +48,7 @@ dev = [
 ]
 
 # Internal/private audit package; not published on public PyPI.
-audit = ["repo-sentinel"]
+audit = ["the-sentinel"]
 
 [tool.setuptools.packages.find]
 where = ["."]
