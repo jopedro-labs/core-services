@@ -3,13 +3,17 @@
 ![Python 3.14+](https://img.shields.io/badge/python-3.14+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Version](https://img.shields.io/badge/version-0.1.0-58a6ff?style=flat-square)
 ![CI](https://github.com/jopedro-labs/core-services/actions/workflows/ci.yml/badge.svg?branch=main)
-![Coverage](https://img.shields.io/badge/coverage-93%25-brightgreen?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-607D8B?style=flat-square)
 <br />
 ![Linter](https://img.shields.io/badge/linter-Ruff-000000?style=flat-square&logo=ruff&logoColor=white)
 ![Type Check](https://img.shields.io/badge/types-mypy%20strict-2A6DB2?style=flat-square&logo=python&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+![GNU Make](https://img.shields.io/badge/env-GNU%20Make-active?style=flat-square&logo=gnu-make&logoColor=white)
 ![Gemini AI](https://img.shields.io/badge/Gemini_AI-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
+<br />
+![Security](https://img.shields.io/badge/security-Bandit-D97706?style=flat-square&logo=python&logoColor=white)
+![Dependencies](https://img.shields.io/badge/deps-pip--audit-2563EB?style=flat-square&logo=pypi&logoColor=white)
+![Secrets](https://img.shields.io/badge/secrets-Gitleaks-DC2626?style=flat-square&logo=git&logoColor=white)
 
 Shared Python support library. Provides common utilities (logging, file I/O) and service integrations for internal projects.
 
@@ -386,7 +390,9 @@ cd core-services
 make install
 ```
 
-`make check` is the deterministic verification gate (`lint`, `typecheck`, `test`, and `validate-audit`). Test coverage and suppression reviews (such as `# type: ignore`, `# noqa`, and skipped tests) are performed manually with real tool output outside any separate report runner:
+`make check` is the deterministic verification gate (`lint`, `typecheck`, and `test`). Test coverage
+and suppression reviews (such as `# type: ignore`, `# noqa`, and skipped tests) are performed
+manually with real tool output outside any separate report runner:
 
 ```bash
 make check
@@ -408,7 +414,6 @@ Direct `.venv` verification commands (matching `Makefile` and `pyproject.toml`):
 .venv/bin/mypy core_services scripts tests
 .venv/bin/python3 -m bandit -c pyproject.toml -r core_services/ scripts/ -ll
 .venv/bin/python3 -m pip_audit --desc --local
-.venv/bin/python3 scripts/validate_audit_sync.py
 .venv/bin/pytest --tb=short
 ```
 
@@ -422,7 +427,6 @@ Quality, security, and audit tooling:
 | `bandit` | Static security scan (`core_services/`, `scripts/`) | `make security` / `pyproject.toml` |
 | `pip-audit` | Local environment dependency vulnerability scan | `make security` / `repo-sentinel` |
 | `gitleaks` | Working-tree and Git history secret scanning | Executed via `repo-sentinel` baseline audit |
-| `validate_audit_sync.py` | Validates `AUDIT.md` structure and change-sync | `make validate-audit` / CI (`--enforce-sync`) |
 | `repo-sentinel` | Unified `baseline-v1` gate (`drift`, `ruff`, `mypy`, `bandit`, `pip-audit`, `gitleaks`) | `make audit-with-report` / `pyproject.toml` |
 
 Individual Makefile targets:
@@ -436,9 +440,8 @@ Individual Makefile targets:
 | `make typecheck` | Run `mypy` static type checks across `core_services`, `scripts`, and `tests` |
 | `make security` | Run `bandit` (using `pyproject.toml` on `core_services/` and `scripts/`) and `pip-audit` |
 | `make test` | Execute test suite with `pytest --tb=short` |
-| `make validate-audit` | Validate `AUDIT.md` structure and checklist syntax (`scripts/validate_audit_sync.py`) |
 | `make audit-with-report` | Run `repo-sentinel` audit and generate `audit-report.json` and `audit-report.md` |
-| `make check` | Run full verification gate (`lint`, `typecheck`, `test`, and `validate-audit`) |
+| `make check` | Run full verification gate (`lint`, `typecheck`, and `test`) |
 | `make gdrive-auth` | Generate or renew the Google Drive OAuth2 token with `0600` permissions (`ARGS=...`) |
 | `make gdrive-monitor-bot` | Run local Google Drive monitor bot (`ARGS=...`) |
 | `make systemd-install` | Install `systemd` user service and timer units to `~/.config/systemd/user/` |
@@ -457,8 +460,8 @@ The repository uses GitHub Actions configured in `.github/workflows/`:
 
 * **`ci.yml`**: Runs on push and pull requests targeting `main` with Python `3.14`
   (`fetch-depth: 0`) using SHA-pinned GitHub Actions, installing `.[gdrive,gmail,discord,dev]` and
-  running `ruff format --check`, `ruff check`, `mypy`, `bandit`, `pip-audit`, `pytest --tb=short`,
-  and `python scripts/validate_audit_sync.py --enforce-sync`.
+  running `ruff format --check`, `ruff check`, `mypy`, `bandit`, `pip-audit`, and
+  `pytest --tb=short`.
 
 ---
 

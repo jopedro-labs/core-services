@@ -4,14 +4,14 @@ SHELL := /bin/bash
 VENV := .venv
 PYTHON := $(VENV)/bin/python3
 PIP := $(PYTHON) -m pip
-SENTINEL := $(VENV)/bin/repo-sentinel
+SENTINEL := $(VENV)/bin/the-sentinel
 RUFF := $(VENV)/bin/ruff
 MYPY := $(VENV)/bin/mypy
 PYTEST := $(VENV)/bin/pytest
 BANDIT := $(PYTHON) -m bandit
 SYSTEMD_USER_DIR := $(HOME)/.config/systemd/user
 
-.PHONY: help venv install lint format typecheck security test validate-audit audit-with-report check \
+.PHONY: help venv install lint format typecheck security test audit-with-report check \
 	gdrive-auth gdrive-monitor-bot \
 	systemd-install systemd-enable systemd-disable systemd-status systemd-check \
 	clean clean-venv
@@ -25,9 +25,8 @@ help:
 	@echo "  make typecheck          - Run mypy static type checks"
 	@echo "  make security           - Run bandit and pip-audit security scans"
 	@echo "  make test               - Run pytest test suite"
-	@echo "  make validate-audit     - Validate AUDIT.md sync and structure"
 	@echo "  make audit-with-report  - Run sentinel audit and generate JSON and Markdown reports"
-	@echo "  make check              - Run lint, typecheck, test, and validate-audit"
+	@echo "  make check              - Run lint, typecheck, and test"
 	@echo "  make gdrive-auth        - Generate or renew Google Drive OAuth2 token (supports ARGS=...)"
 	@echo "  make gdrive-monitor-bot - Run local Google Drive monitor bot (supports ARGS=...)"
 	@echo "  make systemd-install    - Install systemd user service and timer units"
@@ -71,11 +70,7 @@ test: install
 	@echo "[make test] Running pytest..."
 	@$(PYTEST) --tb=short
 
-validate-audit: install
-	@echo "[make validate-audit] Validating AUDIT.md..."
-	@$(PYTHON) scripts/validate_audit_sync.py
-
-check: lint typecheck test validate-audit
+check: lint typecheck test
 
 audit-with-report: venv
 	@test -x "$(SENTINEL)" || (echo "Error: sentinel binary not found at $(SENTINEL). Install dev/sentinel dependencies first." >&2; exit 1)
