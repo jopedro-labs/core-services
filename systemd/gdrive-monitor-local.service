@@ -1,0 +1,15 @@
+[Unit]
+Description=Google Drive API Local Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Adjust paths below to match your local checkout and optional Markdown log location.
+WorkingDirectory=%h/core-lib
+Environment="CONFIG_DIR=%h/.config"
+Environment="PATH=%h/core-lib/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="GDRIVE_LOG_FILE=%h/.local/state/core-lib/gdrive-monitor/gdrive-monitor-bot-logs.md"
+ExecStart=%h/core-lib/.venv/bin/python3 %h/core-lib/scripts/run_gdrive_monitor_local.py
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,52 @@
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Distribution & Packaging
+dist/
+build/
+*.egg-info/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Configuration & Secrets
+.env
+.env.*
+!.env.example
+secrets/
+token.json
+token*.json
+credentials.json
+client_secret*.json
+
+# Local Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local Logs
+*.log
+
+# Testing & Coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Reports & State Artifacts
+reports/
+audit-report.*
+audit-report.json
+audit-report.md
+.github/api-revisions/
+
+# IDEs & System
+.idea/
+.vscode/
+.DS_Store

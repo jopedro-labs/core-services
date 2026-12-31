@@ -1,0 +1,12 @@
+[Unit]
+Description=Run Google Drive API Local Monitor every Monday and Thursday at 20:00 UTC
+Documentation=https://github.com/jopedro-labs/core-lib
+
+[Timer]
+Unit=gdrive-monitor-local.service
+OnCalendar=Mon,Thu *-*-* 20:00:00 UTC
+RandomizedDelaySec=2m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

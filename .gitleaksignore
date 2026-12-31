@@ -1,0 +1,4 @@
+# Ignore virtual environment and audit report artifacts
+.venv/
+audit-report.json
+audit-report.md

@@ -1,0 +1,8 @@
+[allowlist]
+description = "Ignore virtual environment and generated audit report artifacts"
+paths = [
+    '''(?i)\.venv/''',
+    '''(?i)audit-report\.(json|md)''',
+    '''(?i)audit-report.*''',
+    '''(?i)reports/''',
+]

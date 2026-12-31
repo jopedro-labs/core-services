@@ -1,0 +1,106 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "core-lib"
+version = "0.1.0"
+description = "Shared support library"
+requires-python = ">=3.14"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "jopedro-labs"}]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/jopedro-labs/core-lib"
+Repository = "https://github.com/jopedro-labs/core-lib"
+Issues = "https://github.com/jopedro-labs/core-lib/issues"
+
+[project.optional-dependencies]
+gmail = [
+    "google-auth>=2.0",
+    "google-auth-oauthlib>=1.0",
+    "google-api-python-client>=2.0",
+]
+discord = ["requests>=2.28"]
+gdrive = [
+    "google-auth>=2.0",
+    "google-auth-oauthlib>=1.0",
+    "google-api-python-client>=2.0",
+]
+dev = [
+    "bandit>=1.8.0",
+    "mypy>=1.14.0",
+    "pip-audit>=2.7.3",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+    "types-requests>=2.28",
+    "google-genai>=0.1.1",
+    "python-dotenv>=1.0",
+]
+
+# Internal/private audit package; not published on public PyPI.
+audit = ["repo-sentinel"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["core_lib*"]
+
+[tool.setuptools.package-data]
+core_lib = ["py.typed"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+exclude = [".venv", "build"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "SIM", "RUF", "S", "ANN"]
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/**" = ["S404", "S603", "S607"]
+"tests/**" = ["S101", "S108", "ANN"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["core_lib"]
+exclude = ["build", "\\.venv"]
+
+[[tool.mypy.overrides]]
+# google-auth provides PEP 561 (py.typed) marker but omits type annotations on key methods:
+# - google.oauth2.credentials.Credentials.from_authorized_user_file (classmethod)
+# - google.oauth2.credentials.Credentials.refresh
+# Calling these directly in strict mode triggers [no-untyped-call].
+module = ["core_lib.gdrive.gdrive_auth", "core_lib.gmail.auth"]
+disallow_untyped_calls = false
+
+[[tool.mypy.overrides]]
+module = ["google.*", "google_auth_oauthlib.*", "googleapiclient.*"]
+ignore_missing_imports = true
+
+[tool.bandit]
+exclude_dirs = [".venv", "build", "tests"]
+# Local CLI/automation scripts invoke fixed argument lists (shell=False) for git and gh.
+skips = ["B404", "B603", "B607"]
+
+[tool.sentinel]
+baseline = "baseline-v1"
+exclude = [".venv", "build", "dist"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
