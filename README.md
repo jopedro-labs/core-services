@@ -1,8 +1,8 @@
-# core-lib
+# core-services
 
 ![Python 3.14+](https://img.shields.io/badge/python-3.14+-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Version](https://img.shields.io/badge/version-0.1.0-58a6ff?style=flat-square)
-![CI](https://github.com/jopedro-labs/core-lib/actions/workflows/ci.yml/badge.svg?branch=main)
+![CI](https://github.com/jopedro-labs/core-services/actions/workflows/ci.yml/badge.svg?branch=main)
 ![Coverage](https://img.shields.io/badge/coverage-93%25-brightgreen?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-607D8B?style=flat-square)
 <br />
@@ -20,9 +20,9 @@ Shared Python support library. Provides common utilities (logging, file I/O) and
 Add to your project's `requirements.txt` / `pyproject.toml` via Git reference (with any optional extras you need: `gdrive`, `gmail`, `discord`, `dev`, `audit`):
 
 ```text
-core-lib @ git+https://github.com/jopedro-labs/core-lib.git@v0.1.0
+core-services @ git+https://github.com/jopedro-labs/core-services.git@v0.1.0
 # Or with optional extras:
-core-lib[gdrive,gmail,discord] @ git+https://github.com/jopedro-labs/core-lib.git@v0.1.0
+core-services[gdrive,gmail,discord] @ git+https://github.com/jopedro-labs/core-services.git@v0.1.0
 ```
 
 ---
@@ -90,7 +90,7 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
 * **Local systemd Service & Timer:** Configured under `systemd/` for autonomous local execution without CI dependency:
   - `systemd/gdrive-monitor-local.service`: Oneshot service running
     `.venv/bin/python3 scripts/run_gdrive_monitor_local.py` with `CONFIG_DIR=%h/.config` and
-    `GDRIVE_LOG_FILE=%h/.local/state/core-lib/gdrive-monitor/gdrive-monitor-bot-logs.md`.
+    `GDRIVE_LOG_FILE=%h/.local/state/core-services/gdrive-monitor/gdrive-monitor-bot-logs.md`.
   - `systemd/gdrive-monitor-local.timer`: Scheduled to trigger every Monday and Thursday at 20:00 UTC (`OnCalendar=Mon,Thu *-*-* 20:00:00 UTC`, `RandomizedDelaySec=2m`, `Persistent=true`).
 
 * **Makefile systemd Targets:**
@@ -142,14 +142,16 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
   tracked literals in source code or public docs. Never commit credentials, tokens, or `.env`.
 
 * **Local Python Runner (`scripts/run_gdrive_monitor_local.py`)** - Full end-to-end local runner:
-  * **Isolated State Directory:** Restores and preserves state artifacts under `~/.local/state/core-lib/gdrive-monitor` (or `GDRIVE_MONITOR_STATE_DIR` / `--state-dir`), keeping the main working tree clean.
+  * **Isolated State Directory:** Restores and preserves state artifacts under
+    `~/.local/state/core-services/gdrive-monitor` (or `GDRIVE_MONITOR_STATE_DIR` / `--state-dir`),
+    keeping the main working tree clean.
   * **Deterministic Diff & Gemini Advisor:** Invokes Gemini (`GEMINI_MODEL`) semantic reasoning when revisions change or when `--force-advisor` is passed, loading credentials from `<config_dir>/credentials/api.env` (or `GEMINI_ENV_PATH`, via `core_lib.gemini`).
   * **Safe Git Persistence via Temporary Worktree:** Sets up an ephemeral git worktree in `/tmp` tracking `origin/bot-state`, commits updated state (`chore(monitor): update Google Drive API revision state [skip ci]`), pushes with backoff retries (up to 3 attempts), and guarantees worktree cleanup in a `finally` block without ever dirtying or switching branches in the local repository.
   * **GitHub Issue Synchronization (`gh` CLI):** Searches and updates existing open tracking issues or creates new issues labeled `api-monitor`, `needs-review`, and `impact-<level>`. On network/parse failure, opens or comments on `api-monitor,bug` issues.
   * **Discord Operational Notifications:** Dispatches aligned status alerts via `core_lib.discord` loading `${CONFIG_DIR}/credentials/discord/discord.env`.
   * **Markdown Execution Logging:** Chronologically records run summaries into a Markdown log
-    file (e.g. `~/.local/state/core-lib/gdrive-monitor/gdrive-monitor-bot-logs.md`), configured
-    via `--log-file` or `GDRIVE_LOG_FILE`. Prepends newest entries right under the
+    file (e.g. `~/.local/state/core-services/gdrive-monitor/gdrive-monitor-bot-logs.md`),
+    configured via `--log-file` or `GDRIVE_LOG_FILE`. Prepends newest entries right under the
     `# Google Drive API Monitor Logs` header, embedding full Gemini Revision Advisor reports in
     collapsible `<details>` blocks upon revision changes. Skipped automatically in `--dry-run`.
   * **CLI Usage:**
@@ -159,7 +161,7 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
 
     # Record execution summary to a Markdown log file (or via GDRIVE_LOG_FILE)
     python scripts/run_gdrive_monitor_local.py \
-      --log-file ~/.local/state/core-lib/gdrive-monitor/gdrive-monitor-bot-logs.md
+      --log-file ~/.local/state/core-services/gdrive-monitor/gdrive-monitor-bot-logs.md
 
     # Force Gemini Revision Advisor execution (testing/debugging)
     python scripts/run_gdrive_monitor_local.py --force-advisor
@@ -181,7 +183,7 @@ Google Drive client using OAuth2 and the **Google Drive API v3**. Requires the `
 | `GDRIVE_TOKEN_PATH` | `.../google/<account>/gdrive_token.json` | Token path override |
 | `GDRIVE_ACCOUNT_SUBPATH` | `<account>/gdrive_token.json` | Token subpath under `google/` |
 | `GDRIVE_DATA_FOLDER_ID`    | `None`                                               | Default target folder ID                                    |
-| `GDRIVE_MONITOR_STATE_DIR` | `~/.local/state/core-lib/gdrive-monitor`             | Isolated state directory for `run_gdrive_monitor_local.py`  |
+| `GDRIVE_MONITOR_STATE_DIR` | `~/.local/state/core-services/gdrive-monitor` | Monitor state dir |
 | `GDRIVE_LOG_FILE`          | `None`                                               | Optional Markdown log file path for execution history       |
 
 ```python
@@ -283,7 +285,7 @@ except DiscordNotificationError as e:
 
 # Using a traditional Webhook URL
 notifier = DiscordNotifier(webhook_url="https://discord.com/api/webhooks/...")
-notifier.send_message(content="Hello from core-lib!")
+notifier.send_message(content="Hello from core-services!")
 notifier.close()
 
 # Alternatively, load automatically from INFRA_ALERTS_DISCORD_WEBHOOK / DISCORD_WEBHOOK_URL
@@ -364,8 +366,8 @@ api_key, model_name = load_gemini_credentials()
 This repository targets **Python >= 3.14** (`requires-python = ">=3.14"`, Ruff `target-version = "py314"`, Mypy `python_version = "3.14"` in strict mode) inside a local `.venv`.
 
 ```bash
-git clone https://github.com/jopedro-labs/core-lib.git
-cd core-lib
+git clone https://github.com/jopedro-labs/core-services.git
+cd core-services
 make install
 ```
 

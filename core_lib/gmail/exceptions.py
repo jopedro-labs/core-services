@@ -1,4 +1,4 @@
-"""Typed exceptions for the reusable Gmail service in core-lib."""
+"""Typed exceptions for the reusable Gmail service in core-services."""
 
 
 class GmailServiceError(Exception):

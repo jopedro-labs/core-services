@@ -1,4 +1,4 @@
-"""Standardized ANSI-colored terminal logger for core-lib and automation scripts."""
+"""Standardized ANSI-colored terminal logger for core-services and automation scripts."""
 
 from __future__ import annotations
 

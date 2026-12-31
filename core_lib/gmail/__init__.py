@@ -1,4 +1,4 @@
-"""Public interface for the Gmail service module in core-lib."""
+"""Public interface for the Gmail service module in core-services."""
 
 from core_lib.gmail.auth import (
     DEFAULT_GMAIL_SCOPES,

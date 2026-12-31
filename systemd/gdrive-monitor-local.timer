@@ -1,6 +1,6 @@
 [Unit]
 Description=Run Google Drive API Local Monitor every Monday and Thursday at 20:00 UTC
-Documentation=https://github.com/jopedro-labs/core-lib
+Documentation=https://github.com/jopedro-labs/core-services
 
 [Timer]
 Unit=gdrive-monitor-local.service
