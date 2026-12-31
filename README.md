@@ -390,7 +390,9 @@ cd core-services
 make install
 ```
 
-`make check` is the deterministic verification gate (`lint`, `typecheck`, `test`, and `validate-audit`). Test coverage and suppression reviews (such as `# type: ignore`, `# noqa`, and skipped tests) are performed manually with real tool output outside any separate report runner:
+`make check` is the deterministic verification gate (`lint`, `typecheck`, and `test`). Test coverage
+and suppression reviews (such as `# type: ignore`, `# noqa`, and skipped tests) are performed
+manually with real tool output outside any separate report runner:
 
 ```bash
 make check
@@ -412,7 +414,6 @@ Direct `.venv` verification commands (matching `Makefile` and `pyproject.toml`):
 .venv/bin/mypy core_services scripts tests
 .venv/bin/python3 -m bandit -c pyproject.toml -r core_services/ scripts/ -ll
 .venv/bin/python3 -m pip_audit --desc --local
-.venv/bin/python3 scripts/validate_audit_sync.py
 .venv/bin/pytest --tb=short
 ```
 
@@ -426,7 +427,6 @@ Quality, security, and audit tooling:
 | `bandit` | Static security scan (`core_services/`, `scripts/`) | `make security` / `pyproject.toml` |
 | `pip-audit` | Local environment dependency vulnerability scan | `make security` / `repo-sentinel` |
 | `gitleaks` | Working-tree and Git history secret scanning | Executed via `repo-sentinel` baseline audit |
-| `validate_audit_sync.py` | Validates `AUDIT.md` structure and change-sync | `make validate-audit` / CI (`--enforce-sync`) |
 | `repo-sentinel` | Unified `baseline-v1` gate (`drift`, `ruff`, `mypy`, `bandit`, `pip-audit`, `gitleaks`) | `make audit-with-report` / `pyproject.toml` |
 
 Individual Makefile targets:
@@ -440,9 +440,8 @@ Individual Makefile targets:
 | `make typecheck` | Run `mypy` static type checks across `core_services`, `scripts`, and `tests` |
 | `make security` | Run `bandit` (using `pyproject.toml` on `core_services/` and `scripts/`) and `pip-audit` |
 | `make test` | Execute test suite with `pytest --tb=short` |
-| `make validate-audit` | Validate `AUDIT.md` structure and checklist syntax (`scripts/validate_audit_sync.py`) |
 | `make audit-with-report` | Run `repo-sentinel` audit and generate `audit-report.json` and `audit-report.md` |
-| `make check` | Run full verification gate (`lint`, `typecheck`, `test`, and `validate-audit`) |
+| `make check` | Run full verification gate (`lint`, `typecheck`, and `test`) |
 | `make gdrive-auth` | Generate or renew the Google Drive OAuth2 token with `0600` permissions (`ARGS=...`) |
 | `make gdrive-monitor-bot` | Run local Google Drive monitor bot (`ARGS=...`) |
 | `make systemd-install` | Install `systemd` user service and timer units to `~/.config/systemd/user/` |
@@ -461,8 +460,8 @@ The repository uses GitHub Actions configured in `.github/workflows/`:
 
 * **`ci.yml`**: Runs on push and pull requests targeting `main` with Python `3.14`
   (`fetch-depth: 0`) using SHA-pinned GitHub Actions, installing `.[gdrive,gmail,discord,dev]` and
-  running `ruff format --check`, `ruff check`, `mypy`, `bandit`, `pip-audit`, `pytest --tb=short`,
-  and `python scripts/validate_audit_sync.py --enforce-sync`.
+  running `ruff format --check`, `ruff check`, `mypy`, `bandit`, `pip-audit`, and
+  `pytest --tb=short`.
 
 ---
 
