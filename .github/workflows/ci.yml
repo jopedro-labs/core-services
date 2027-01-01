@@ -1,10 +1,12 @@
 name: CI
 
+permissions: {}
+
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   quality-and-tests:
@@ -18,8 +20,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -33,25 +33,48 @@ jobs:
           pip install -e ".[gdrive,gmail,discord,dev]"
 
       - name: Check formatting with ruff
-        run: |
-          ruff format --check core_services scripts tests
+        run: ruff format --check core_services scripts tests
 
       - name: Lint with ruff
-        run: |
-          ruff check core_services scripts tests
+        run: ruff check core_services scripts tests
 
       - name: Type check with mypy
-        run: |
-          mypy core_services scripts tests
+        run: mypy core_services scripts tests
 
       - name: Security scan with bandit
-        run: |
-          python -m bandit -c pyproject.toml -r core_services/ scripts/ -ll
+        run: python -m bandit -c pyproject.toml -r core_services/ scripts/ -ll
 
       - name: Dependency vulnerability audit with pip-audit
-        run: |
-          python -m pip_audit --desc --local
+        run: python -m pip_audit --desc --local --skip-editable
 
       - name: Run tests with pytest
+        run: pytest --tb=short
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks CLI (pinned v8.30.1 with SHA256 verification)
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
         run: |
-          pytest --tb=short
+          set -euo pipefail
+          ARCHIVE="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          URL="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${ARCHIVE}"
+          curl -fsSL "${URL}" -o "/tmp/${ARCHIVE}"
+          echo "${GITLEAKS_SHA256}  /tmp/${ARCHIVE}" | sha256sum --check -
+          tar -xzf "/tmp/${ARCHIVE}" -C /tmp gitleaks
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+          sudo chmod +x /usr/local/bin/gitleaks
+          rm -f "/tmp/${ARCHIVE}"
+          gitleaks version
+
+      - name: Run Gitleaks scan
+        run: gitleaks detect --source . --redact --verbose
